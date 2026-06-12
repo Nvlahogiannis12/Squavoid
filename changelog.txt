@@ -1,0 +1,19 @@
+Unreleased Versions
+_____________________________________________________________________________________________________________
+- Attack Variations
+- Sprites
+- More Conditions
+- Title & Menu
+- Bosses
+- Coins
+
+Release Versions
+_____________________________________________________________________________________________________________
+V1.0 2026-6-12 [First Release]
+- Added Movement
+- Added Sprint Mechanic
+- Added Homing Spheres
+- Added Beam Attacks
+- Added Levels
+- Added Scoring
+- Added Health
