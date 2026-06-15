@@ -1,13 +1,18 @@
-
+    //Variable Land!
     const canvas = document.getElementById('gameCanvas');
+    const heartCanvas = document.getElementById('heartCanvas');
     const ctx = canvas.getContext('2d');
+    const heartCtx = heartCanvas.getContext('2d');
     let stamina = 100;
     let level = 0;
     let score = 0;
     let activeAttacks = [];
+    let activeCoins = [];
     let health = 5;
     let lastSpawnTime = 0;
     let gameRunning = true;
+    let coinsCollected = 0;
+
     /*
     Decay: Gradual loss of Stamina & Health: Typically Lasts a few Seconds (one level gives it permanently)
     
@@ -61,8 +66,7 @@
         if (keys.Shift) {
             player.speed = 8
             stamina -= 0.5;
-            document.getElementById('stamina').textContent = `Stamina: ${Math.floor(stamina)}`;
-            if (stamina < 0) {
+            if (stamina <= 0) {
                 stamina = 0;
                 conditions.exhausted = true;
                 player.speed = 1.5;
@@ -71,6 +75,7 @@
             if (conditions.exhausted) player.speed = 1.5;
             else player.speed = 5;
         }
+         document.getElementById('stamina').textContent = `Stamina: ${Math.floor(stamina)}`;
         
         // Move horizontal
         if (keys.ArrowLeft || keys.a) player.x -= player.speed;
@@ -96,6 +101,8 @@
         // Draw Player square
         ctx.fillStyle = player.color;
         ctx.fillRect(player.x, player.y, player.size, player.size);
+
+        drawHealth();
     }
 
 function attack(width, height) {
@@ -137,7 +144,9 @@ if (
                 x: Math.random() * width,
                 y: Math.random() * height,
                 size: 20,
-                speed: 2
+                speed: 2,
+                minLvl: 0,
+                maxLvl: Infinity,
             });
         }
 
@@ -146,7 +155,9 @@ if (
                 ...baseAttack,
                 x: Math.random() * width,
                 y: 0,
-                width: 30
+                width: 30,
+                minLvl: 0,
+                maxLvl: Infinity,
             });
         }
 
@@ -155,7 +166,9 @@ if (
                 ...baseAttack,
                 x: 0,
                 y: Math.random() * height,
-                height: 30
+                height: 30,
+                minLvl: 0,
+                maxLvl: Infinity,
             });
         }
     }
@@ -247,7 +260,7 @@ ctx.globalAlpha = alpha;
 
             // collision
             if (dist < attack.size + player.size / 2) {
-                updateHealth()
+                updateHealth("damage")
                 activeAttacks.splice(i, 1);
                 continue;
             }
@@ -262,7 +275,7 @@ ctx.globalAlpha = alpha;
                 player.x < attack.x + attack.width &&
                 player.x + player.size > attack.x
             ) {
-                updateHealth()
+                updateHealth("damage")
                 activeAttacks.splice(i, 1);
                 continue;
             }
@@ -278,7 +291,7 @@ ctx.globalAlpha = alpha;
                 player.y + player.size > attack.y
             ) {
                 
-                updateHealth()
+                updateHealth("damage")
                 activeAttacks.splice(i, 1);
                 continue;
             }
@@ -288,14 +301,132 @@ ctx.globalAlpha = alpha;
     }
 }
 
-function updateHealth(){
-health--
-if (health == 0){
-    gameRunning = false
-    alert(`Game Over: ${score}` )
-    location.reload()
+function coinGeneration() {
+
+    // Spawn coin only if under max limit
+    if (activeCoins.length < 4 && Math.random() < 0.01) {
+        activeCoins.push({
+    x: Math.random() * (canvas.width - 10),
+    y: Math.random() * (canvas.height - 10),
+    size: 10,
+    createdAt: Date.now(),
+    lifetime: 5 // seconds
+});
+    }
+
+    for (let i = activeCoins.length - 1; i >= 0; i--) {
+
+    const coin = activeCoins[i];
+
+    const age = (Date.now() - coin.createdAt) / 1000;
+    const life = age / coin.lifetime;
+
+    // Remove coin
+    if (life >= 1) {
+        activeCoins.splice(i, 1);
+        continue;
+    }
+
+    // Fade during last 50% of life
+    let alpha = 1;
+
+    if (life > 0.75) {
+        alpha = 1 - ((life - 0.5) / 0.5);
+    }
+
+    ctx.globalAlpha = alpha;
+
+    ctx.fillStyle = "gold";
+    ctx.beginPath();
+    ctx.arc(coin.x, coin.y, coin.size, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha = 1;
+
+    // Collision
+    const dist = Math.hypot(
+        (player.x + player.size / 2) - coin.x,
+        (player.y + player.size / 2) - coin.y
+    );
+
+    if (dist < player.size / 2 + coin.size) {
+        score += 5;
+        coinsCollected++
+        activeCoins.splice(i, 1);
+
+        document.getElementById("score").textContent =
+            `Score: ${score}`;
+
+            document.getElementById("coin").textContent = `Coins: ${coinsCollected}`
+    }
 }
-document.getElementById("health").innerText = `Health: ${health}`
+}
+
+
+function updateHealth(effect) {
+
+    // Apply effects (logic only)
+    if (effect === 'damage') {
+        health--;
+    }
+
+    if (health <= 0 && gameRunning) {
+        health = 0;
+        gameRunning = false;
+
+        alert(`Game Over: ${score}`);
+        location.reload();
+        return;
+    }
+}
+
+
+// --------------------
+// HEALTH RENDER (UI)
+// --------------------
+function drawHealth() {
+
+    function drawHeart(x, y, size, color = "red") {
+        heartCtx.save();
+        heartCtx.beginPath();
+
+        heartCtx.moveTo(x, y + size / 4);
+
+        heartCtx.bezierCurveTo(
+            x, y,
+            x - size / 2, y,
+            x - size / 2, y + size / 4
+        );
+
+        heartCtx.bezierCurveTo(
+            x - size / 2, y + size / 2,
+            x, y + size * 0.8,
+            x, y + size
+        );
+
+        heartCtx.bezierCurveTo(
+            x, y + size * 0.8,
+            x + size / 2, y + size / 2,
+            x + size / 2, y + size / 4
+        );
+
+        heartCtx.bezierCurveTo(
+            x + size / 2, y,
+            x, y,
+            x, y + size / 4
+        );
+
+        heartCtx.fillStyle = color;
+        heartCtx.fill();
+        heartCtx.restore();
+    }
+
+    // clear UI layer every frame
+    heartCtx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
+
+    for (let i = 0; i < health; i++) {
+        drawHeart(20 + i * 35, 10, 20);
+    }
 }
    function gameLoop() {
 
@@ -303,7 +434,9 @@ document.getElementById("health").innerText = `Health: ${health}`
 
     update();
     draw();
+    drawHealth();
     attack(canvas.width, canvas.height);
+    coinGeneration();
 
     requestAnimationFrame(gameLoop);
 }
@@ -351,4 +484,5 @@ function scorePoints() {
     gameLoop();
     levelBegins();
     scorePoints();
+    updateHealth();
 

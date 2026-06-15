@@ -5,10 +5,16 @@ ________________________________________________________________________________
 - More Conditions
 - Title & Menu
 - Bosses
-- Coins
+- Pause Menu
+- Achievements
 
 Release Versions
 _____________________________________________________________________________________________________________
+v1.1 2026-6-15 [Coins & Hearts]
+- Added Coins & Coin Counter
+- Fixed the negative stamina visual glitch
+- Changed health display
+
 V1.0 2026-6-12 [First Release]
 - Added Movement
 - Added Sprint Mechanic
