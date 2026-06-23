@@ -35,7 +35,7 @@
         y: canvas.height / 2,
         size: 30,
         speed: 5,
-        color: '#00ffcc'
+        color: '#00ced1'
     };
 
     // Keyboard Input & Listener
@@ -60,38 +60,55 @@
     });
 
     // Update Game Logic
-    function update() {
+function update() {
 
-        // Sprint Mechanic
-        if (keys.Shift) {
-            player.speed = 8
-            stamina -= 0.5;
-            if (stamina <= 0) {
-                stamina = 0;
-                conditions.exhausted = true;
-                player.speed = 1.5;
-            }
-        } else{
-            if (conditions.exhausted) player.speed = 1.5;
-            else player.speed = 5;
+    // Sprint Mechanic
+    if (keys.Shift) {
+        player.speed = 8;
+        stamina -= 0.5;
+
+        if (stamina <= 0) {
+            stamina = 0;
+            conditions.exhausted = true;
+            player.speed = 1.5;
         }
-         document.getElementById('stamina').textContent = `Stamina: ${Math.floor(stamina)}`;
-        
-        // Move horizontal
-        if (keys.ArrowLeft || keys.a) player.x -= player.speed;
-        if (keys.ArrowRight || keys.d) player.x += player.speed;
-        
-        // Move vertical
-        if (keys.ArrowUp || keys.w) player.y -= player.speed;
-        if (keys.ArrowDown || keys.s) player.y += player.speed;
-
-        // Borders
-        if (player.x < 0) player.x = 0;
-        if (player.x > canvas.width - player.size) player.x = canvas.width - player.size;
-        if (player.y < 0) player.y = 0;
-        if (player.y > canvas.height - player.size) player.y = canvas.height - player.size;
-
+    } else {
+        if (conditions.exhausted) player.speed = 1.5;
+        else player.speed = 5;
     }
+
+    const staminaFill = document.getElementById('staminaFill');
+    if (staminaFill) {
+        staminaFill.style.width = `${Math.max(0, stamina)}%`;
+    }
+
+    // Movement
+    let moveX = 0;
+    let moveY = 0;
+
+    // Keyboard
+    if (keys.ArrowLeft || keys.a) moveX--;
+    if (keys.ArrowRight || keys.d) moveX++;
+    if (keys.ArrowUp || keys.w) moveY--;
+    if (keys.ArrowDown || keys.s) moveY++;
+
+    // Joystick
+    if (Math.abs(joyX) > 0.2) moveX = joyX;
+    if (Math.abs(joyY) > 0.2) moveY = joyY;
+
+    // Move player
+    player.x += moveX * player.speed;
+    player.y += moveY * player.speed;
+
+    // Borders
+    if (player.x < 0) player.x = 0;
+    if (player.x > canvas.width - player.size)
+        player.x = canvas.width - player.size;
+
+    if (player.y < 0) player.y = 0;
+    if (player.y > canvas.height - player.size)
+        player.y = canvas.height - player.size;
+}
 
     // Redraw Frames
     function draw() {
@@ -174,7 +191,7 @@ if (
     }
 
     // -------------------------
-    // UPDATE + DRAW ATTACKS
+    // UPDATE & DRAW ATTACKS
     // -------------------------
     for (let i = activeAttacks.length - 1; i >= 0; i--) {
 
@@ -190,7 +207,7 @@ if (
             const pulse = 0.3 + Math.sin(now / 100) * 0.3;
 
             ctx.globalAlpha = pulse;
-            ctx.strokeStyle = "yellow";
+            ctx.strokeStyle = "red";
             ctx.lineWidth = 3;
 
             if (attack.type === "homing") {
@@ -231,7 +248,7 @@ if (
 
         let alpha = 1;
 
-// only start fading near the end (last 25% of lifetime)
+// only start fading near the end
 const fadeStart = 0.75;
 
 if (life > fadeStart) {
@@ -301,47 +318,59 @@ ctx.globalAlpha = alpha;
     }
 }
 
+let pulseTime = 0;
+
 function coinGeneration() {
+    pulseTime += 0.06;
 
     // Spawn coin only if under max limit
     if (activeCoins.length < 4 && Math.random() < 0.01) {
         activeCoins.push({
-    x: Math.random() * (canvas.width - 10),
-    y: Math.random() * (canvas.height - 10),
-    size: 10,
-    createdAt: Date.now(),
-    lifetime: 5 // seconds
-});
+            x: Math.random() * (canvas.width - 10),
+            y: Math.random() * (canvas.height - 10),
+            size: 10,
+            createdAt: Date.now(),
+            lifetime: 5 // seconds
+        });
     }
 
     for (let i = activeCoins.length - 1; i >= 0; i--) {
+        const coin = activeCoins[i];
 
-    const coin = activeCoins[i];
+        const age = (Date.now() - coin.createdAt) / 1000;
+        const life = age / coin.lifetime;
 
-    const age = (Date.now() - coin.createdAt) / 1000;
-    const life = age / coin.lifetime;
+        // remove expired coins
+        if (life >= 1) {
+            activeCoins.splice(i, 1);
+            continue;
+        }
 
-    // Remove coin
-    if (life >= 1) {
-        activeCoins.splice(i, 1);
-        continue;
-    }
+        // fade out in last 25%
+        let alpha = 1;
+        if (life > 0.75) {
+            alpha = 1 - ((life - 0.75) / 0.25);
+        }
 
-    // Fade during last 50% of life
-    let alpha = 1;
+        // pulsing glow (stronger when fresh, weaker when fading)
+        const pulse = 4 + Math.sin(pulseTime + i) * 3;
 
-    if (life > 0.75) {
-        alpha = 1 - ((life - 0.5) / 0.5);
-    }
+        ctx.globalAlpha = alpha;
 
-    ctx.globalAlpha = alpha;
+        ctx.fillStyle = "gold";
+        ctx.shadowColor = "gold";
+        ctx.shadowBlur = pulse * alpha; // glow fades with coin
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
 
-    ctx.fillStyle = "gold";
-    ctx.beginPath();
-    ctx.arc(coin.x, coin.y, coin.size, 0, Math.PI * 2);
-    ctx.fill();
+        ctx.beginPath();
+        ctx.arc(coin.x, coin.y, coin.size, 0, Math.PI * 2);
+        ctx.fill();
 
-    ctx.globalAlpha = 1;
+        // reset state so nothing else breaks
+        ctx.shadowBlur = 0;
+        ctx.shadowColor = "transparent";
+        ctx.globalAlpha = 1;
 
     // Collision
     const dist = Math.hypot(
@@ -350,7 +379,12 @@ function coinGeneration() {
     );
 
     if (dist < player.size / 2 + coin.size) {
-        score += 5;
+        if(level >= 5){
+            score += 5
+        } if(level == 0) score++ 
+        else {
+            score += level;
+        }
         coinsCollected++
         activeCoins.splice(i, 1);
 
@@ -424,8 +458,13 @@ function drawHealth() {
     // clear UI layer every frame
     heartCtx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
 
+    const heartSize = 50;
+    const heartSpacing = 65;
+    const startY = 20;
+    const startX = 34;
+
     for (let i = 0; i < health; i++) {
-        drawHeart(20 + i * 35, 10, 20);
+        drawHeart(startX + i * heartSpacing, startY, heartSize);
     }
 }
    function gameLoop() {
@@ -456,6 +495,10 @@ function levelBegins() {
 
         stamina = 100;
         conditions.exhausted = false;
+        const staminaFill = document.getElementById('staminaFill');
+        if (staminaFill) {
+            staminaFill.style.width = '100%';
+        }
 
         levelBegins();
 
@@ -470,7 +513,15 @@ function scorePoints() {
 
         if (!gameRunning) return;
 
-        score += level;
+//Score multiplier for more health (0 - 1.5 multiplier)
+// if the player has 1 health the multiplier is off
+
+        if (health !== 1){
+        score += level * ((health/10) + 1);
+        score = Math.ceil(score)
+        } else {
+            score += level
+        }
 
         document.getElementById('score').textContent =
             `Score: ${score}`;
@@ -478,6 +529,92 @@ function scorePoints() {
         scorePoints();
 
     }, 500);
+}
+
+
+//----------------------
+//JoyStick Logics
+//----------------------
+const container = document.getElementById('joystick-container');
+const knob = document.getElementById('joystick-knob');
+
+
+let joyX = 0;
+let joyY = 0;
+
+let isDragging = false;
+let startX = 0, startY = 0;
+
+// Maximum movement radius from center
+const maxDistance = 60; 
+
+// Listeners for mouse/touch interactions
+container.addEventListener('pointerdown', startDrag);
+document.addEventListener('pointermove', drag);
+document.addEventListener('pointerup', endDrag);
+
+function startDrag(e) {
+  isDragging = true;
+  
+  // Get the center coordinates of the container bounding circle
+  const rect = container.getBoundingClientRect();
+  startX = rect.left + rect.width / 2;
+  startY = rect.top + rect.height / 2;
+  
+  knob.style.cursor = 'grabbing';
+  drag(e); // Trigger immediately to snap knob to point if clicked slightly off-center
+}
+
+function drag(e) {
+    if (!isDragging) return;
+
+    let deltaX = e.clientX - startX;
+    let deltaY = e.clientY - startY;
+
+    const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+
+    if (distance > maxDistance) {
+        const angle = Math.atan2(deltaY, deltaX);
+        deltaX = Math.cos(angle) * maxDistance;
+        deltaY = Math.sin(angle) * maxDistance;
+    }
+
+    knob.style.transform =
+        `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px))`;
+
+    // Normalize joystick values (-1 to 1)
+    joyX = deltaX / maxDistance;
+    joyY = deltaY / maxDistance;
+}
+
+function endDrag() {
+    if (!isDragging) return;
+
+    isDragging = false;
+
+    knob.style.transform = 'translate(-50%, -50%)';
+    knob.style.cursor = 'grab';
+
+    joyX = 0;
+    joyY = 0;
+}
+
+const sprintButton = document.getElementById('sprintButton');
+if (sprintButton) {
+    sprintButton.addEventListener('pointerdown', () => {
+        keys.Shift = true;
+        sprintButton.classList.add('active');
+    });
+
+    document.addEventListener('pointerup', () => {
+        keys.Shift = false;
+        sprintButton.classList.remove('active');
+    });
+
+    sprintButton.addEventListener('pointerleave', () => {
+        keys.Shift = false;
+        sprintButton.classList.remove('active');
+    });
 }
 
     // Start the Game

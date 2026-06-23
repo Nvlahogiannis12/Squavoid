@@ -1,43 +1,285 @@
-html, body {
-    height:100%;
-    width:100%;
-    margin:0;
-    padding:0;
-    overflow:hidden;
-    background-color:#000;
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    height: 100%;
+    width: 100%;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #1a1a1a;
+    color: white;
 }
 
 body {
-            margin: 0;
-            background-color: #222;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
-        canvas {
-            background-color: #111;
-            border: 2px solid #555;
-        }
-#stamina, #level, #score, #coin {
-    color: white;
-    font-family: Arial, sans-serif;
-    font-size: 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    /* overflow-y: hidden; */
+}
+
+#app {
+    display: flex;
+    gap: 18px;
+    width: min(1200px, 100%);
+    padding: 18px;
+}
+
+#game-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#game-window {
+    border: 2px solid #444;
+    border-radius: 18px;
+    background-color: #111;
+    padding: 14px;
+}
+
+#hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+
+#heart-and-stats {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    min-width: 0;
+}
+
+#heartCanvas {
+    width: 100%;
+    height: auto;
+    border-radius: 12px;
+    background-color: transparent;
+}
+
+#stats-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.stat.small {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid #333;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+#staminaWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 220px;
+}
+
+.stamina-label {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #ccc;
+}
+
+#staminaBar {
+    width: 100%;
+    height: 18px;
+    border-radius: 12px;
+    background: #222;
+    border: 1px solid #333;
+    overflow: hidden;
+}
+
+#staminaFill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #21d07a, #77ffb1);
+    transition: width 0.15s ease;
 }
 
 #gameCanvas {
-    display: block;
-    margin: 0 auto;
-    width: auto;
-    height: 90%;
+    width: 100%;
+    height: 600px;
 }
-.gameTitle{
-    color: white;
-    font-size:65px;
+
+#controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
 }
-.health{
-    color: white;
-    background-color:red;
-    justify-content: right;
-    text-align:right;
+
+#joystick-container {
+    width: 120px;
+    height: 120px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    position: relative;
+    touch-action: none;
+}
+
+#joystick-knob {
+    width: 50px;
+    height: 50px;
+    background: #ff4757;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    cursor: grab;
+}
+
+#sprintButton {
+    min-width: 140px;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 14px;
+    background: #ff4757;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#sprintButton:active {
+    transform: translateY(1px);
+}
+
+#sidebar {
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+}
+
+.sidebar-top {
+    padding-bottom: 10px;
+    border-bottom: 1px solid #333;
+}
+
+.title-wrapper {
+    text-align: left;
+}
+
+.gameTitle {
+    margin: 0;
+    font-size: 42px;
+    letter-spacing: 0.08em;
+    color: #fff;
+}
+
+#ui {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+}
+
+.stat {
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.02);
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+@media (max-width: 1120px) {
+    #app {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #sidebar {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+@media (max-width: 720px) {
+    body {
+        padding: 16px;
+    }
+
+    #app {
+        width: 100%;
+        gap: 12px;
+        padding: 12px;
+    }
+
+    #game-window {
+        margin: 8px 0;
+    }
+
+    #hud {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #heart-and-stats {
+        grid-template-columns: 1fr;
+    }
+
+    #staminaWrapper {
+        min-width: 0;
+        width: 100%;
+    }
+
+    #sidebar {
+        display: none;
+    }
+
+    #sidebar .gameTitle {
+        display: none !important;
+    }
+
+    #gameCanvas {
+        height: 420px;
+    }
+
+    #controls {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+    }
+
+    #joystick-container {
+        width: 120px;
+        max-width: 120px;
+        height: 120px;
+        margin: 0 auto;
+        border-radius: 50%;
+        min-height: 120px;
+    }
+
+    #joystick-knob {
+        width: 42px;
+        height: 42px;
+    }
+
+    #sprintButton {
+        width: 100%;
+    }
+}
+
+@media (min-width: 1121px) {
+    #controls {
+        display: none;
+    }
 }

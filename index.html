@@ -3,19 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <title>Squavoid</title>
+
+    <link rel="icon" type="image/x-icon" href="imgs/SquavoidLogo.png">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous" />
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1 class="gameTitle">Squavoid</h1>
-    <div id="gameContainer">
-        <canvas id="heartCanvas" width="800" height="60"></canvas>
-        <canvas id="gameCanvas" width="800" height="600"></canvas>
-    </div>
-    <div id="ui">
-        <div id="stamina">Stamina: 100</div>
-        <div id="level">Level: 1</div>
-        <div id="score">Score: 0</div>
-        <div id="coin">Coins: 0</div>
+    <div id="app">
+        <main id="game-panel">
+            <div id="game-window">
+                <div id="hud">
+                    <div id="heart-and-stats">
+                        <canvas id="heartCanvas" width="800" height="80"></canvas>
+                        <div id="stats-row">
+                            <div id="level" class="stat small">Level: 0</div>
+                            <div id="score" class="stat small">Score: 0</div>
+                            <div id="coin" class="stat small">Coins: 0</div>
+                        </div>
+                    </div>
+                    <div id="staminaWrapper">
+                        <div class="stamina-label">Stamina</div>
+                        <div id="staminaBar"><div id="staminaFill"></div></div>
+                    </div>
+                </div>
+                <canvas id="gameCanvas" width="800" height="600"></canvas>
+            </div>
+            <div id="controls">
+                <div id="joystick-container">
+                    <div id="joystick-knob"></div>
+                </div>
+                <button id="sprintButton" type="button">Sprint</button>
+            </div>
+        </main>
+
+        <aside id="sidebar">
+            <div class="sidebar-top">
+                <div class="title-wrapper">
+                    <h1 class="gameTitle">Squavoid</h1>
+                </div>
+            </div>
+        </aside>
     </div>
 </body>
 <script src="script.js"></script>

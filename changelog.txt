@@ -7,9 +7,25 @@ ________________________________________________________________________________
 - Bosses
 - Pause Menu
 - Achievements
+- Tutorial
+- Better Animation
 
 Release Versions
 _____________________________________________________________________________________________________________
+V1.2 2026-6-
+- Changed Scoring System
+    • Added Multipliers (More points for Higher Health)
+    • Changed Coins Value in earlier levels (Specifically levels < 5)
+- Added Mobile Compatibility
+    • Added Joystick
+    • Added Sprint Button
+- Added Logo
+- Changed UI to be more user friendly
+- Changed Warning colors to red
+- Changed Square to Dark Turquoise
+- Added a Glow to the coins
+
+
 v1.1 2026-6-15 [Coins & Hearts]
 - Added Coins & Coin Counter
 - Fixed the negative stamina visual glitch
