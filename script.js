@@ -12,6 +12,9 @@
     let lastSpawnTime = 0;
     let gameRunning = true;
     let coinsCollected = 0;
+    let heartParticles = [];
+    let deathBurstTriggered = false;
+
 
     /*
     Decay: Gradual loss of Stamina & Health: Typically Lasts a few Seconds (one level gives it permanently)
@@ -399,8 +402,7 @@ function coinGeneration() {
 
 function updateHealth(effect) {
 
-    // Apply effects (logic only)
-    if (effect === 'damage') {
+    if (effect === 'damage' && gameRunning) {
         health--;
     }
 
@@ -408,9 +410,25 @@ function updateHealth(effect) {
         health = 0;
         gameRunning = false;
 
-        alert(`Game Over: ${score}`);
-        location.reload();
-        return;
+        if (!deathBurstTriggered) {
+            deathBurstTriggered = true;
+
+            // 💔 REAL heart position (center of row)
+            const heartSize = 50;
+            const heartSpacing = 65;
+            const startX = 34;
+            const startY = 45;
+
+            const centerX = startX + (heartSpacing * 1); // middle-ish heart
+            const centerY = startY;
+
+            spawnHeartBreak(centerX, centerY, heartSize);
+
+            setTimeout(() => {
+                alert(`Game Over: ${score}`);
+                location.reload();
+            }, 900);
+        }
     }
 }
 
@@ -420,42 +438,6 @@ function updateHealth(effect) {
 // --------------------
 function drawHealth() {
 
-    function drawHeart(x, y, size, color = "red") {
-        heartCtx.save();
-        heartCtx.beginPath();
-
-        heartCtx.moveTo(x, y + size / 4);
-
-        heartCtx.bezierCurveTo(
-            x, y,
-            x - size / 2, y,
-            x - size / 2, y + size / 4
-        );
-
-        heartCtx.bezierCurveTo(
-            x - size / 2, y + size / 2,
-            x, y + size * 0.8,
-            x, y + size
-        );
-
-        heartCtx.bezierCurveTo(
-            x, y + size * 0.8,
-            x + size / 2, y + size / 2,
-            x + size / 2, y + size / 4
-        );
-
-        heartCtx.bezierCurveTo(
-            x + size / 2, y,
-            x, y,
-            x, y + size / 4
-        );
-
-        heartCtx.fillStyle = color;
-        heartCtx.fill();
-        heartCtx.restore();
-    }
-
-    // clear UI layer every frame
     heartCtx.clearRect(0, 0, heartCanvas.width, heartCanvas.height);
 
     const heartSize = 50;
@@ -463,14 +445,100 @@ function drawHealth() {
     const startY = 20;
     const startX = 34;
 
+    // draw remaining hearts
     for (let i = 0; i < health; i++) {
         drawHeart(startX + i * heartSpacing, startY, heartSize);
     }
+
+    // 💔 ALWAYS update particles (even game over)
+    updateHeartParticles();
 }
+
+function drawHeart(x, y, size, color = "red") {
+    heartCtx.save();
+    heartCtx.beginPath();
+
+    heartCtx.moveTo(x, y + size / 4);
+
+    heartCtx.bezierCurveTo(
+        x, y,
+        x - size / 2, y,
+        x - size / 2, y + size / 4
+    );
+
+    heartCtx.bezierCurveTo(
+        x - size / 2, y + size / 2,
+        x, y + size * 0.8,
+        x, y + size
+    );
+
+    heartCtx.bezierCurveTo(
+        x, y + size * 0.8,
+        x + size / 2, y + size / 2,
+        x + size / 2, y + size / 4
+    );
+
+    heartCtx.bezierCurveTo(
+        x + size / 2, y,
+        x, y,
+        x, y + size / 4
+    );
+
+    heartCtx.fillStyle = color;
+    heartCtx.fill();
+    heartCtx.restore();
+}
+
+function spawnHeartBreak(x, y, size) {
+
+    const count = 90;
+
+    for (let i = 0; i < count; i++) {
+
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 5 + 1;
+
+        heartParticles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.25,
+            size: Math.random() * 7 + 2,
+            alpha: 255
+        });
+    }
+}
+function updateHeartParticles() {
+
+    for (let p of heartParticles) {
+
+        p.vy += 0.12; // gravity
+
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.alpha -= 3;
+
+        heartCtx.save();
+        heartCtx.translate(p.x, p.y);
+        heartCtx.rotate(p.rot);
+        heartCtx.globalAlpha = p.alpha / 255;
+
+        heartCtx.fillStyle = "#ff2d55";
+        heartCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+
+        heartCtx.restore();
+    }
+
+    heartParticles = heartParticles.filter(p => p.alpha > 0);
+}
+
    function gameLoop() {
 
     if (!gameRunning) return;
-
+else{
     update();
     draw();
     drawHealth();
@@ -478,6 +546,7 @@ function drawHealth() {
     coinGeneration();
 
     requestAnimationFrame(gameLoop);
+}
 }
 
 function levelBegins() {

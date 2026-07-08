@@ -9,10 +9,16 @@ ________________________________________________________________________________
 - Achievements
 - Tutorial
 - Better Animation
+- Better Mobile Controls
 
 Release Versions
 _____________________________________________________________________________________________________________
-V1.2 2026-6-
+V1.2.1
+- Fixed some layout issues
+- Changed color patterns
+- Removed sidebar
+
+V1.2 2026-6-23
 - Changed Scoring System
     • Added Multipliers (More points for Higher Health)
     • Changed Coins Value in earlier levels (Specifically levels < 5)

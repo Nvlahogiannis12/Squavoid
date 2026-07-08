@@ -17,7 +17,7 @@ body {
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    /* overflow-y: hidden; */
+    overflow-y: hidden;
 }
 
 #app {
@@ -28,14 +28,11 @@ body {
 }
 
 #game-panel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
+    margin: 7%;
 }
 
 #game-window {
-    border: 2px solid #444;
+    border: 2px solid white;
     border-radius: 18px;
     background-color: #111;
     padding: 14px;
@@ -111,7 +108,8 @@ body {
 
 #gameCanvas {
     width: 100%;
-    height: 600px;
+    height: auto;
+    aspect-ratio: 16 / 9;
 }
 
 #controls {
@@ -282,4 +280,16 @@ body {
     #controls {
         display: none;
     }
+}
+
+#app {
+    align-items: flex-start;
+}
+
+#game-window {
+    align-self: flex-start;
+}
+
+#gameCanvas {
+    display: block;
 }
